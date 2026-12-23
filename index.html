@@ -113,7 +113,6 @@
             animation: rowFadeIn 0.26s var(--ease-smooth) both;
         }
 
-        /* Botão de Voz flutuante animado */
         @keyframes voiceRing {
             0% { transform: scale(1); opacity: 0.72; }
             100% { transform: scale(1.58); opacity: 0; }
@@ -227,15 +226,15 @@
 
     <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 z-[70] flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- OVERLAY DE ASSISTENTE DE VOZ (SEMELHANTES + ADICIONAR À COTAÇÃO) -->
+    <!-- OVERLAY DE ASSISTENTE DE VOZ (CONTAGEM, PDF, TÉRMICA E COTAÇÃO) -->
     <div id="voice-overlay" class="fixed inset-0 z-[55] hidden items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-md p-2.5 sm:p-5">
-        <div class="modal-card-enter w-full max-w-xl bg-slate-900 text-white rounded-3xl border border-slate-700/80 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+        <div class="modal-card-enter w-full max-w-2xl bg-slate-900 text-white rounded-3xl border border-slate-700/80 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
             <div class="p-4 sm:p-6 overflow-y-auto flex-1">
                 <div class="flex items-start justify-between gap-3">
                     <div>
                         <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-400">
                             <span id="voice-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span id="voice-status-label">Assistente de Voz</span>
+                            <span id="voice-status-label">Voz • Contagem de Estoque</span>
                         </span>
                         <h3 id="voice-overlay-title" class="text-xl font-extrabold text-white mt-1">Toque para falar</h3>
                     </div>
@@ -253,7 +252,7 @@
                         <div class="voice-wave-bar"></div>
                     </div>
                     <p id="voice-live-transcript" class="text-sm text-center text-slate-300 px-4 min-h-[20px]">
-                        Ex: "código 669", "cimento" ou "código 669 adiciona 2"
+                        Ex: "buscar cimento", "pdf da marca", "térmica selecionados" ou "marcar encontrados"
                     </p>
                 </div>
 
@@ -271,31 +270,42 @@
                 </div>
 
                 <div id="voice-results-section" class="mt-4 hidden">
-                    <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                         <span id="voice-results-count" class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
                             Produtos encontrados
                         </span>
-                        <button type="button" onclick="closeVoiceOverlay(); openQuoteModal();" class="text-xs font-bold text-teal-300 hover:text-teal-200 flex items-center gap-1 cursor-pointer">
-                            <i class="fa-solid fa-calculator"></i> Ver Cotação (<span id="voice-quote-badge">0</span>)
-                        </button>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="voiceMarkLastMatches()" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 hover:bg-indigo-500/30 cursor-pointer">
+                                <i class="fa-solid fa-check-double mr-1"></i>Marcar p/ Imp.
+                            </button>
+                            <button type="button" onclick="closeVoiceOverlay(); openQuoteModal();" class="text-xs font-bold text-teal-300 hover:text-teal-200 flex items-center gap-1 cursor-pointer">
+                                <i class="fa-solid fa-calculator"></i> Cotação (<span id="voice-quote-badge">0</span>)
+                            </button>
+                        </div>
                     </div>
-                    <div id="voice-results-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+                    <div id="voice-results-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
                 </div>
 
                 <div class="mt-4 pt-4 border-t border-slate-800">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Atalhos Rápidos</div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="runVoicePreset('cotação')" class="btn-press min-h-[40px] px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-200 flex items-center gap-2 cursor-pointer text-left">
-                            <i class="fa-solid fa-calculator text-emerald-400"></i> Total da Cotação
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Contagem, PDF e Térmica</div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        <button type="button" onclick="runVoicePreset('pdf da marca')" class="btn-press min-h-[40px] px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-200 flex items-center gap-2 cursor-pointer text-left">
+                            <i class="fa-solid fa-file-pdf text-rose-400"></i> PDF Marca
+                        </button>
+                        <button type="button" onclick="runVoicePreset('pdf selecionados')" class="btn-press min-h-[40px] px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-200 flex items-center gap-2 cursor-pointer text-left">
+                            <i class="fa-solid fa-file-circle-check text-indigo-400"></i> PDF Sel.
+                        </button>
+                        <button type="button" onclick="runVoicePreset('pdf geral')" class="btn-press min-h-[40px] px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-200 flex items-center gap-2 cursor-pointer text-left">
+                            <i class="fa-solid fa-layer-group text-sky-400"></i> PDF Geral
+                        </button>
+                        <button type="button" onclick="runVoicePreset('térmica da marca')" class="btn-press min-h-[40px] px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-200 flex items-center gap-2 cursor-pointer text-left">
+                            <i class="fa-solid fa-receipt text-amber-400"></i> Térmica 44
+                        </button>
+                        <button type="button" onclick="runVoicePreset('térmica selecionados')" class="btn-press min-h-[40px] px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-200 flex items-center gap-2 cursor-pointer text-left">
+                            <i class="fa-solid fa-print text-orange-400"></i> Térmica Sel.
                         </button>
                         <button type="button" onclick="runVoicePreset('limpar busca')" class="btn-press min-h-[40px] px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-200 flex items-center gap-2 cursor-pointer text-left">
-                            <i class="fa-solid fa-rotate-left text-sky-400"></i> Limpar Busca
-                        </button>
-                        <button type="button" onclick="runVoicePreset('abrir cotação')" class="btn-press min-h-[40px] px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-200 flex items-center gap-2 cursor-pointer text-left">
-                            <i class="fa-solid fa-list-check text-teal-400"></i> Abrir Cotação
-                        </button>
-                        <button type="button" onclick="runVoicePreset('copiar cotação')" class="btn-press min-h-[40px] px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-200 flex items-center gap-2 cursor-pointer text-left">
-                            <i class="fa-brands fa-whatsapp text-green-400"></i> Copiar WhatsApp
+                            <i class="fa-solid fa-rotate-left text-emerald-400"></i> Limpar Busca
                         </button>
                     </div>
                 </div>
@@ -828,17 +838,12 @@
             else quoteMap.set(itemId, num);
 
             updateQuoteTotals();
-            if (lastVoiceMatches.length > 0) {
-                renderVoiceResults(lastVoiceMatches, lastVoicePrimaryId);
-            }
-            if (!document.getElementById('quote-modal').classList.contains('hidden')) {
-                renderQuoteModalItems();
-            }
+            if (lastVoiceMatches.length > 0) renderVoiceResults(lastVoiceMatches, lastVoicePrimaryId);
+            if (!document.getElementById('quote-modal').classList.contains('hidden')) renderQuoteModalItems();
         };
 
         function updateQuoteTotals() {
-            let totalUnits = 0;
-            let totalValue = 0;
+            let totalUnits = 0, totalValue = 0;
             quoteMap.forEach((qty, itemId) => {
                 const entry = productById.get(itemId);
                 if (!entry) return;
@@ -878,9 +883,7 @@
             quoteMap.clear();
             updateQuoteTotals();
             renderQuoteModalItems();
-            if (lastVoiceMatches.length > 0) {
-                renderVoiceResults(lastVoiceMatches, lastVoicePrimaryId);
-            }
+            if (lastVoiceMatches.length > 0) renderVoiceResults(lastVoiceMatches, lastVoicePrimaryId);
             showToast('Cotação zerada!', 'info');
         };
 
@@ -901,88 +904,79 @@
             const container = document.getElementById('quote-modal-items');
             if (!container) return;
             if (quoteMap.size === 0) {
-                container.innerHTML = `
-                    <div class="text-center py-8 text-slate-400 text-sm">
-                        <i class="fa-solid fa-cart-plus text-3xl mb-2 text-slate-300"></i>
-                        <p>Nenhum produto adicionado à cotação ainda.</p>
-                        <p class="text-xs mt-1">Use o assistente de voz ou os botões <strong>Cotação</strong> nos produtos.</p>
-                    </div>
-                `;
+                container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm"><i class="fa-solid fa-cart-plus text-3xl mb-2 text-slate-300"></i><p>Nenhum produto adicionado à cotação ainda.</p></div>`;
                 return;
             }
-
             let html = '';
             quoteMap.forEach((qty, itemId) => {
                 const entry = productById.get(itemId);
                 if (!entry) return;
                 const { item, displayBrand } = entry;
                 const price = Number(item.price) || 0;
-                const sub = price * qty;
                 html += `
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/70">
                         <div class="min-w-0 flex-1">
                             <div class="font-bold text-slate-900 text-sm leading-snug break-words">${escapeHtml(item.name || '(Sem nome)')}</div>
-                            <div class="text-xs text-slate-500 mt-0.5">
-                                <span class="font-mono">${escapeHtml(item.code || '-')}</span> • ${escapeHtml(displayBrand)} • Unit: <strong>${formatBRL(price)}</strong>
-                            </div>
+                            <div class="text-xs text-slate-500 mt-0.5"><span class="font-mono">${escapeHtml(item.code || '-')}</span> • ${escapeHtml(displayBrand)} • Unit: <strong>${formatBRL(price)}</strong></div>
                         </div>
                         <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
                             <div class="flex items-center border border-slate-300 rounded-lg bg-white overflow-hidden">
-                                <button type="button" onclick="changeQuoteQty('${itemId}', -1)" class="w-9 h-9 flex items-center justify-center text-slate-600 hover:bg-slate-100 cursor-pointer">
-                                    <i class="fa-solid fa-minus text-xs"></i>
-                                </button>
-                                <input type="number" min="0" inputmode="numeric" value="${qty}"
-                                    onchange="setQuoteQty('${itemId}', this.value)"
-                                    class="w-11 h-9 text-center font-bold text-sm text-slate-900 outline-none border-x border-slate-200">
-                                <button type="button" onclick="changeQuoteQty('${itemId}', 1)" class="w-9 h-9 flex items-center justify-center text-emerald-700 hover:bg-emerald-50 cursor-pointer">
-                                    <i class="fa-solid fa-plus text-xs"></i>
-                                </button>
+                                <button type="button" onclick="changeQuoteQty('${itemId}', -1)" class="w-9 h-9 flex items-center justify-center text-slate-600 hover:bg-slate-100 cursor-pointer"><i class="fa-solid fa-minus text-xs"></i></button>
+                                <input type="number" min="0" inputmode="numeric" value="${qty}" onchange="setQuoteQty('${itemId}', this.value)" class="w-11 h-9 text-center font-bold text-sm text-slate-900 outline-none border-x border-slate-200">
+                                <button type="button" onclick="changeQuoteQty('${itemId}', 1)" class="w-9 h-9 flex items-center justify-center text-emerald-700 hover:bg-emerald-50 cursor-pointer"><i class="fa-solid fa-plus text-xs"></i></button>
                             </div>
-                            <div class="text-right min-w-[82px]">
-                                <div class="font-extrabold text-emerald-700 text-sm">${formatBRL(sub)}</div>
-                            </div>
+                            <div class="text-right min-w-[82px]"><div class="font-extrabold text-emerald-700 text-sm">${formatBRL(price * qty)}</div></div>
                         </div>
-                    </div>
-                `;
+                    </div>`;
             });
             container.innerHTML = html;
         }
 
         window.copyQuoteToClipboard = function() {
-            if (quoteMap.size === 0) {
-                showToast('Adicione pelo menos 1 produto para copiar.', 'info');
-                return;
-            }
-            const store = appState.storeName || 'Orçamento';
-            const lines = [`*Cotação - ${store}*`, `Data: ${formatDateBR(appState.countDate) || new Date().toLocaleDateString('pt-BR')}`, ''];
+            if (quoteMap.size === 0) { showToast('Adicione pelo menos 1 produto para copiar.', 'info'); return; }
+            const lines = [`*Cotação - ${appState.storeName || 'Orçamento'}*`, `Data: ${formatDateBR(appState.countDate) || new Date().toLocaleDateString('pt-BR')}`, ''];
             let total = 0;
-
             quoteMap.forEach((qty, itemId) => {
                 const entry = productById.get(itemId);
                 if (!entry) return;
-                const price = Number(entry.item.price) || 0;
-                const sub = price * qty;
+                const price = Number(entry.item.price) || 0, sub = price * qty;
                 total += sub;
-                const code = entry.item.code ? `[${entry.item.code}] ` : '';
-                lines.push(`• ${qty}x ${code}${entry.item.name} — ${formatBRL(price)} un. = *${formatBRL(sub)}*`);
+                lines.push(`• ${qty}x ${entry.item.code ? `[${entry.item.code}] ` : ''}${entry.item.name} — ${formatBRL(price)} un. = *${formatBRL(sub)}*`);
             });
-
             lines.push('', `*TOTAL: ${formatBRL(total)}*`);
-            navigator.clipboard?.writeText(lines.join('\n')).then(() => {
-                showToast('Cotação copiada! Só colar no WhatsApp.', 'success');
-            }).catch(() => {
-                showToast('Não foi possível copiar automaticamente.', 'error');
-            });
+            navigator.clipboard?.writeText(lines.join('\n')).then(() => showToast('Cotação copiada! Só colar no WhatsApp.', 'success'));
         };
 
         // ==============================
-        // ASSISTENTE DE VOZ (SEMELHANTES + COTAÇÃO)
+        // ASSISTENTE DE VOZ (CONTAGEM + PDF + TÉRMICA)
         // ==============================
         const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
         let voiceRecognizer = null;
         let isListeningVoice = false;
         let isVoiceMuted = false;
         let preferredPtVoice = null;
+
+        function getTargetBrandForPrint() {
+            if (appState.activeBrandId && appState.activeBrandId !== 'ALL') {
+                return appState.brands.find(b => b.id === appState.activeBrandId) || appState.brands[0] || null;
+            }
+            if (lastVoiceMatches.length > 0) {
+                return appState.brands.find(b => b.id === lastVoiceMatches[0].brandId) || appState.brands[0] || null;
+            }
+            return appState.brands[0] || null;
+        }
+
+        window.voiceMarkLastMatches = function() {
+            if (!lastVoiceMatches.length) { showToast('Nenhum item encontrado para marcar.', 'info'); return; }
+            let marked = 0;
+            lastVoiceMatches.slice(0, 15).forEach(entry => {
+                const setObj = getSelectedSet(entry.brandId);
+                setObj.add(entry.item.id);
+                marked++;
+            });
+            renderWorkspace();
+            showToast(`${marked} produto(s) marcado(s) para impressão!`, 'success');
+        };
 
         function pickNaturalPtVoice() {
             if (!('speechSynthesis' in window)) return null;
@@ -1029,8 +1023,9 @@
             if (countEl) countEl.textContent = `${matches.length} produto(s) encontrado(s) e semelhantes`;
 
             list.innerHTML = matches.slice(0, 8).map((entry, idx) => {
-                const { item, displayBrand, totalQty } = entry;
+                const { item, displayBrand, totalQty, brandId } = entry;
                 const qQty = quoteMap.get(item.id) || 0;
+                const isSelected = getSelectedSet(brandId).has(item.id);
                 const isPrimary = primaryId ? item.id === primaryId : idx === 0;
                 return `
                     <div class="row-animate rounded-2xl border ${isPrimary ? 'border-emerald-400/70 bg-emerald-950/45' : 'border-slate-800 bg-slate-950/70'} p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -1039,28 +1034,30 @@
                                 ${isPrimary ? '<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Mais próximo</span>' : '<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">Semelhante</span>'}
                                 <span class="font-mono text-[11px] text-slate-400">${escapeHtml(item.code || '-')}</span>
                                 <span class="text-[11px] text-teal-300 font-semibold">${escapeHtml(displayBrand)}</span>
+                                ${isSelected ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-500/30 text-indigo-200">Marcado</span>' : ''}
                             </div>
                             <div class="text-sm font-bold text-white leading-snug mt-1 break-words">${escapeHtml(item.name || '(Sem nome)')}</div>
                             <div class="text-xs text-slate-400 mt-0.5">
-                                Preço: <strong class="text-emerald-300">${formatBRL(item.price)}</strong> • Est: ${totalQty}
+                                Sec: <strong class="text-amber-300">${Number(item.sectionQty) || 0}</strong> • Est: <strong class="text-sky-300">${Number(item.stockQty) || 0}</strong> • Total: <strong class="text-white">${totalQty}</strong>
                             </div>
                         </div>
-                        <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+                        <div class="flex items-center justify-between sm:justify-end gap-1.5 shrink-0">
+                            <button type="button" onclick="toggleItemSelection('${brandId}', '${item.id}'); renderVoiceResults(lastVoiceMatches, lastVoicePrimaryId);" title="Marcar para impressão" class="btn-press min-h-[36px] px-2.5 py-1.5 rounded-xl ${isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'} text-xs font-bold cursor-pointer">
+                                <i class="fa-solid fa-check"></i>
+                            </button>
                             ${qQty > 0 ? `
                                 <div class="flex items-center bg-slate-900 border border-emerald-500/50 rounded-xl overflow-hidden">
                                     <button type="button" onclick="changeQuoteQty('${item.id}', -1)" class="btn-press w-8 h-9 flex items-center justify-center text-slate-200 hover:bg-slate-800 cursor-pointer"><i class="fa-solid fa-minus text-xs"></i></button>
-                                    <span class="px-2.5 text-xs font-extrabold text-emerald-300">${qQty}</span>
+                                    <span class="px-2 text-xs font-extrabold text-emerald-300">${qQty}</span>
                                     <button type="button" onclick="changeQuoteQty('${item.id}', 1)" class="btn-press w-8 h-9 flex items-center justify-center bg-emerald-500 text-slate-950 hover:bg-emerald-400 cursor-pointer"><i class="fa-solid fa-plus text-xs"></i></button>
                                 </div>
                             ` : `
-                                <button type="button" onclick="changeQuoteQty('${item.id}', 1)" class="btn-press min-h-[38px] px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-sm cursor-pointer">
-                                    <i class="fa-solid fa-cart-plus"></i>
-                                    <span>Adicionar à Cotação</span>
+                                <button type="button" onclick="changeQuoteQty('${item.id}', 1)" class="btn-press min-h-[36px] px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-extrabold text-xs flex items-center gap-1 cursor-pointer">
+                                    <i class="fa-solid fa-cart-plus"></i><span>Cotar</span>
                                 </button>
                             `}
                         </div>
-                    </div>
-                `;
+                    </div>`;
             }).join('');
         }
 
@@ -1083,7 +1080,7 @@
                 if (fabBtn) fabBtn.className = 'btn-press relative w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-rose-600 to-red-500 text-white shadow-2xl shadow-rose-900/50 border border-rose-300/60 flex flex-col items-center justify-center cursor-pointer';
                 if (fabIcon) fabIcon.className = 'fa-solid fa-microphone-lines text-white text-xl sm:text-2xl';
                 wave?.classList.remove('opacity-40');
-                if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-rose-500 animate-ping';
+                if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-rose-50 animate-ping';
                 if (statusLabel) statusLabel.textContent = 'Ouvindo agora';
                 if (title) title.textContent = 'Pode falar o comando...';
                 if (micBtn) micBtn.className = 'btn-press flex-1 min-h-[48px] rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg cursor-pointer';
@@ -1094,7 +1091,7 @@
                 if (fabIcon) fabIcon.className = 'fa-solid fa-microphone text-emerald-300 text-xl sm:text-2xl';
                 wave?.classList.add('opacity-40');
                 if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-                if (statusLabel) statusLabel.textContent = 'Assistente de Voz';
+                if (statusLabel) statusLabel.textContent = 'Voz • Contagem de Estoque';
                 if (title) title.textContent = 'Toque para falar';
                 if (micBtn) micBtn.className = 'btn-press flex-1 min-h-[48px] rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg cursor-pointer';
                 if (micIcon) micIcon.className = 'fa-solid fa-microphone text-base';
@@ -1112,9 +1109,7 @@
         };
 
         window.closeVoiceOverlay = function() {
-            if (isListeningVoice && voiceRecognizer) {
-                try { voiceRecognizer.stop(); } catch (_) {}
-            }
+            if (isListeningVoice && voiceRecognizer) { try { voiceRecognizer.stop(); } catch (_) {} }
             const overlay = document.getElementById('voice-overlay');
             if (!overlay) return;
             overlay.classList.add('hidden');
@@ -1147,35 +1142,88 @@
         };
 
         function findProductByVoiceQuery(transcript) {
-            const clean = transcript.toLowerCase().trim();
+            const clean = transcript.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 
             if (clean.includes('limpar busca') || clean === 'limpar') {
-                if (appState.activeBrandId && appState.activeBrandId !== 'ALL') {
-                    clearBrandSearch(appState.activeBrandId);
-                }
-                lastVoiceMatches = [];
-                lastVoicePrimaryId = null;
+                if (appState.activeBrandId && appState.activeBrandId !== 'ALL') clearBrandSearch(appState.activeBrandId);
+                lastVoiceMatches = []; lastVoicePrimaryId = null;
                 renderVoiceResults([], null);
                 return { spoken: 'Busca limpa.', matched: true };
             }
 
-            if (clean.includes('zerar cotação') || clean.includes('zerar cotacao') || clean.includes('limpar cotação') || clean.includes('limpar cotacao')) {
+            if (clean.includes('marcar encontrados') || clean.includes('selecionar encontrados')) {
+                voiceMarkLastMatches();
+                return { spoken: 'Produtos encontrados marcados para impressão.', matched: true };
+            }
+
+            if (clean.includes('desmarcar') || clean.includes('limpar selecao')) {
+                const target = getTargetBrandForPrint();
+                if (target) selectAllBrandItems(target.id, false);
+                return { spoken: 'Seleção limpa.', matched: true };
+            }
+
+            if (clean.includes('pdf geral') || clean.includes('pdf completo') || clean.includes('pdf de tudo')) {
+                closeVoiceOverlay();
+                generateAllBrandsPDF();
+                return { spoken: 'Gerando PDF geral do estoque.', matched: true };
+            }
+
+            if (clean.includes('pdf selecionad')) {
+                const target = getTargetBrandForPrint();
+                if (!target) return { spoken: 'Nenhuma marca disponível para PDF.', matched: false };
+                const sel = getSelectedSet(target.id);
+                if (!sel.size) return { spoken: 'Nenhum produto selecionado para o PDF.', matched: false };
+                closeVoiceOverlay();
+                generateSelectedBrandPDF(target.id);
+                return { spoken: `Gerando PDF dos ${sel.size} selecionados de ${target.name}.`, matched: true };
+            }
+
+            if (clean.includes('pdf') && (clean.includes('marca') || clean.includes('pagina') || clean === 'pdf' || clean.includes('gerar pdf'))) {
+                const target = getTargetBrandForPrint();
+                if (!target) return { spoken: 'Nenhuma marca disponível para PDF.', matched: false };
+                closeVoiceOverlay();
+                generateSingleBrandPDF(target.id);
+                return { spoken: `Gerando PDF da marca ${target.name}.`, matched: true };
+            }
+
+            if (clean.includes('termica') && (clean.includes('todas') || clean.includes('geral') || clean.includes('tudo'))) {
+                closeVoiceOverlay();
+                openThermal44ColAllBrands();
+                return { spoken: 'Abrindo térmica 44 colunas de todas as marcas.', matched: true };
+            }
+
+            if (clean.includes('termica') && clean.includes('selecionad')) {
+                const target = getTargetBrandForPrint();
+                if (!target) return { spoken: 'Nenhuma marca disponível.', matched: false };
+                closeVoiceOverlay();
+                openThermal44ColSelected(target.id);
+                return { spoken: `Abrindo térmica 44 colunas dos selecionados de ${target.name}.`, matched: true };
+            }
+
+            if (clean.includes('termica') || clean.includes('impressora')) {
+                const target = getTargetBrandForPrint();
+                if (!target) return { spoken: 'Nenhuma marca disponível.', matched: false };
+                closeVoiceOverlay();
+                openThermal44ColBrand(target.id);
+                return { spoken: `Abrindo térmica 44 colunas de ${target.name}.`, matched: true };
+            }
+
+            if (clean.includes('zerar cotacao') || clean.includes('limpar cotacao')) {
                 clearQuote();
                 return { spoken: 'Cotação zerada.', matched: true };
             }
 
-            if (clean.includes('abrir cotação') || clean.includes('abrir cotacao') || clean.includes('ver cotação') || clean.includes('ver cotacao')) {
-                closeVoiceOverlay();
-                openQuoteModal();
+            if (clean.includes('abrir cotacao') || clean.includes('ver cotacao')) {
+                closeVoiceOverlay(); openQuoteModal();
                 return { spoken: 'Abrindo cotação.', matched: true };
             }
 
-            if (clean.includes('copiar cotação') || clean.includes('copiar cotacao') || clean.includes('whatsapp')) {
+            if (clean.includes('copiar cotacao') || clean.includes('whatsapp')) {
                 copyQuoteToClipboard();
                 return { spoken: 'Copiando cotação para o WhatsApp.', matched: true };
             }
 
-            if (clean.includes('cotação') || clean.includes('cotacao') || clean.includes('total')) {
+            if (clean.includes('cotacao') || clean.includes('total da cotacao')) {
                 let totalUnits = 0, totalValue = 0;
                 quoteMap.forEach((qty, itemId) => {
                     const entry = productById.get(itemId);
@@ -1191,7 +1239,7 @@
             const qtyToAdd = addMatch ? Math.max(1, parseInt(addMatch[1], 10)) : 0;
             const baseQuery = addMatch ? clean.replace(addMatch[0], '').trim() : clean;
 
-            const codeMatch = baseQuery.match(/(?:c[oó]digo|cod|refer[eê]ncia|ref)\s*[:\-]?\s*([a-z0-9\-]+)/i);
+            const codeMatch = baseQuery.match(/(?:codigo|cod|referencia|ref)\s*[:\-]?\s*([a-z0-9\-]+)/i);
             const onlyDigitsMatch = !codeMatch ? baseQuery.match(/^\d+$/) : null;
             const extractedCode = (codeMatch?.[1] || onlyDigitsMatch?.[0] || '').toLowerCase();
 
@@ -1209,21 +1257,20 @@
                     lastVoiceMatches = [...combined.slice(0, 3), ...related];
                     lastVoicePrimaryId = entry.item.id;
                     renderVoiceResults(lastVoiceMatches, entry.item.id);
-                    let addMsg = '';
-                    if (qtyToAdd > 0) {
-                        changeQuoteQty(entry.item.id, qtyToAdd);
-                        addMsg = ` Adicionei ${qtyToAdd} na cotação.`;
+                    if (appState.activeBrandId === entry.brandId) {
+                        searchFilterByBrand[entry.brandId] = extractedCode;
+                        renderWorkspace();
                     }
-                    return { matched: true, spoken: `Código ${entry.item.code || extractedCode}. ${entry.item.name}. Preço ${formatBRL(entry.item.price)}. Estoque ${entry.totalQty}.${addMsg}` };
+                    let addMsg = '';
+                    if (qtyToAdd > 0) { changeQuoteQty(entry.item.id, qtyToAdd); addMsg = ` Adicionei ${qtyToAdd} na cotação.`; }
+                    return { matched: true, spoken: `Código ${entry.item.code || extractedCode}. ${entry.item.name}. Seção ${entry.item.sectionQty || 0}, estoque ${entry.item.stockQty || 0}, total ${entry.totalQty}.${addMsg}` };
                 }
-                lastVoiceMatches = [];
-                lastVoicePrimaryId = null;
-                renderVoiceResults([], null);
+                lastVoiceMatches = []; lastVoicePrimaryId = null; renderVoiceResults([], null);
                 return { matched: false, spoken: `Não encontrei produto com código ${extractedCode}.` };
             }
 
-            const term = baseQuery.replace(/^(consultar|buscar|pre[cç]o( de)?|qual o pre[cç]o( do| da)?)\s+/i, '').trim();
-            if (!term) return { matched: false, spoken: 'Não entendi o produto. Tente dizer código e número.' };
+            const term = baseQuery.replace(/^(consultar|buscar|procurar|filtrar|preco( de)?|qual o preco( do| da)?)\s+/i, '').trim();
+            if (!term) return { matched: false, spoken: 'Não entendi o produto. Tente dizer buscar e o nome ou código.' };
 
             const tokens = term.split(/\s+/).filter(Boolean);
             const matches = flatProducts.filter(p => p.searchText.includes(term));
@@ -1234,18 +1281,15 @@
                 lastVoiceMatches = similar;
                 lastVoicePrimaryId = top.item.id;
                 renderVoiceResults(similar, top.item.id);
+                const activeBrand = appState.activeBrandId && appState.activeBrandId !== 'ALL' ? appState.activeBrandId : top.brandId;
+                searchFilterByBrand[activeBrand] = term;
+                renderWorkspace();
                 let addMsg = '';
-                if (qtyToAdd > 0) {
-                    changeQuoteQty(top.item.id, qtyToAdd);
-                    addMsg = ` Adicionei ${qtyToAdd} na cotação.`;
-                }
-                const extra = similar.length > 1 ? ` Encontrei mais ${similar.length - 1} semelhantes.` : '';
-                return { matched: true, spoken: `${top.item.name}. Preço ${formatBRL(top.item.price)}.${addMsg}${extra}` };
+                if (qtyToAdd > 0) { changeQuoteQty(top.item.id, qtyToAdd); addMsg = ` Adicionei ${qtyToAdd} na cotação.`; }
+                return { matched: true, spoken: `${top.item.name}. Total ${top.totalQty} unidades.${addMsg} Encontrei ${similar.length} resultado(s).` };
             }
 
-            lastVoiceMatches = [];
-            lastVoicePrimaryId = null;
-            renderVoiceResults([], null);
+            lastVoiceMatches = []; lastVoicePrimaryId = null; renderVoiceResults([], null);
             return { matched: false, spoken: `Não encontrei ${term}.` };
         }
 
@@ -1255,10 +1299,7 @@
                 setVoiceUiState(false, 'Reconhecimento de voz não suportado neste navegador.');
                 return;
             }
-            if (isListeningVoice && voiceRecognizer) {
-                voiceRecognizer.stop();
-                return;
-            }
+            if (isListeningVoice && voiceRecognizer) { voiceRecognizer.stop(); return; }
             if ('speechSynthesis' in window) window.speechSynthesis.cancel();
 
             voiceRecognizer = new SpeechRecognitionAPI();
@@ -1283,9 +1324,7 @@
                 }
             };
             voiceRecognizer.onerror = (event) => {
-                const msg = event.error === 'not-allowed'
-                    ? 'Permissão de microfone negada. Use HTTPS ou libere o microfone.'
-                    : 'Não consegui entender o comando de voz.';
+                const msg = event.error === 'not-allowed' ? 'Permissão de microfone negada.' : 'Não consegui entender o comando de voz.';
                 showToast(msg, 'error');
                 setVoiceUiState(false, msg);
             };
@@ -1301,14 +1340,8 @@
             return selectedItemsByBrand[brandId];
         }
 
-        function getBrandVisibleLimit(brandId) {
-            return visibleLimitByBrand[brandId] || ITEMS_PAGE_SIZE;
-        }
-
-        window.loadMoreBrandItems = function(brandId) {
-            visibleLimitByBrand[brandId] = getBrandVisibleLimit(brandId) + ITEMS_PAGE_SIZE;
-            renderWorkspace();
-        };
+        function getBrandVisibleLimit(brandId) { return visibleLimitByBrand[brandId] || ITEMS_PAGE_SIZE; }
+        window.loadMoreBrandItems = function(brandId) { visibleLimitByBrand[brandId] = getBrandVisibleLimit(brandId) + ITEMS_PAGE_SIZE; renderWorkspace(); };
 
         const NAME_STOP_WORDS = new Set(['de', 'da', 'do', 'das', 'dos', 'para', 'com', 'sem', 'por', 'em', 'no', 'na', 'e', 'a', 'o', 'un', 'und', 'pc', 'pct', 'cx', 'kg', 'ml', 'lt', 'ref', 'cod']);
 
@@ -1326,7 +1359,7 @@
             const tokenCounts = new Map(), firstWordCounts = new Map();
             for (let i = 0; i < brand.items.length; i++) {
                 const tokens = extractNameTokensCached(brand.items[i]);
-                if (tokens.length === 0) continue;
+                if (!tokens.length) continue;
                 const first = tokens[0];
                 firstWordCounts.set(first, (firstWordCounts.get(first) || 0) + 1);
                 new Set(tokens).forEach(t => tokenCounts.set(t, (tokenCounts.get(t) || 0) + 1));
@@ -1352,12 +1385,7 @@
             return true;
         }
 
-        window.updateBrandNameGroupFilter = function(brandId, value) {
-            nameGroupFilterByBrand[brandId] = value;
-            visibleLimitByBrand[brandId] = ITEMS_PAGE_SIZE;
-            renderWorkspace();
-        };
-
+        window.updateBrandNameGroupFilter = function(brandId, value) { nameGroupFilterByBrand[brandId] = value; visibleLimitByBrand[brandId] = ITEMS_PAGE_SIZE; renderWorkspace(); };
         window.updateBrandSearch = function(brandId, query) {
             searchFilterByBrand[brandId] = query;
             visibleLimitByBrand[brandId] = ITEMS_PAGE_SIZE;
@@ -1365,19 +1393,10 @@
             searchDebounceTimer = setTimeout(() => {
                 renderWorkspace();
                 const input = document.querySelector(`[data-brand-search-input="${brandId}"]`);
-                if (input) {
-                    input.focus();
-                    const len = input.value.length;
-                    input.setSelectionRange(len, len);
-                }
+                if (input) { input.focus(); const len = input.value.length; input.setSelectionRange(len, len); }
             }, 150);
         };
-
-        window.clearBrandSearch = function(brandId) {
-            searchFilterByBrand[brandId] = '';
-            visibleLimitByBrand[brandId] = ITEMS_PAGE_SIZE;
-            renderWorkspace();
-        };
+        window.clearBrandSearch = function(brandId) { searchFilterByBrand[brandId] = ''; visibleLimitByBrand[brandId] = ITEMS_PAGE_SIZE; renderWorkspace(); };
 
         window.togglePrintMenu = function(brandId, event) {
             if (event) event.stopPropagation();
@@ -1387,355 +1406,147 @@
             closeAllPrintMenus();
             if (willOpen) menu.classList.remove('hidden');
         };
-
-        function closeAllPrintMenus() {
-            document.querySelectorAll('[id^="print-menu-"]').forEach(m => m.classList.add('hidden'));
-        }
+        function closeAllPrintMenus() { document.querySelectorAll('[id^="print-menu-"]').forEach(m => m.classList.add('hidden')); }
 
         function captureHeaderLogoDataUrl() {
             const headerImg = document.getElementById('header-logo-img');
             if (!headerImg || !headerImg.complete || !(headerImg.naturalWidth > 0)) return null;
-            try {
-                const canvas = document.createElement('canvas');
-                canvas.width = headerImg.naturalWidth;
-                canvas.height = headerImg.naturalHeight;
-                canvas.getContext('2d').drawImage(headerImg, 0, 0);
-                return canvas.toDataURL('image/png');
-            } catch (e) { return null; }
+            try { const c = document.createElement('canvas'); c.width = headerImg.naturalWidth; c.height = headerImg.naturalHeight; c.getContext('2d').drawImage(headerImg, 0, 0); return c.toDataURL('image/png'); } catch (e) { return null; }
         }
-
         function loadLogoPromise(src) {
             return new Promise((resolve) => {
-                const img = new Image();
-                img.crossOrigin = 'Anonymous';
-                img.onload = function() {
-                    try {
-                        const canvas = document.createElement('canvas');
-                        canvas.width = img.naturalWidth || img.width;
-                        canvas.height = img.naturalHeight || img.height;
-                        canvas.getContext('2d').drawImage(img, 0, 0);
-                        resolve(canvas.toDataURL('image/png'));
-                    } catch (e) { resolve(null); }
-                };
-                img.onerror = () => resolve(null);
-                img.src = src;
+                const img = new Image(); img.crossOrigin = 'Anonymous';
+                img.onload = () => { try { const c = document.createElement('canvas'); c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height; c.getContext('2d').drawImage(img, 0, 0); resolve(c.toDataURL('image/png')); } catch (e) { resolve(null); } };
+                img.onerror = () => resolve(null); img.src = src;
             });
         }
-
         async function resolvePDFLogo() {
             if (logoDataUrlForPDF) return logoDataUrlForPDF;
-            const fromHeader = captureHeaderLogoDataUrl();
-            if (fromHeader) { logoDataUrlForPDF = fromHeader; return fromHeader; }
-            const png = await loadLogoPromise('logo.png');
-            if (png) { logoDataUrlForPDF = png; return png; }
-            const jpg = await loadLogoPromise('logo.jpg');
-            if (jpg) { logoDataUrlForPDF = jpg; return jpg; }
+            const h = captureHeaderLogoDataUrl(); if (h) { logoDataUrlForPDF = h; return h; }
+            const png = await loadLogoPromise('logo.png'); if (png) { logoDataUrlForPDF = png; return png; }
+            const jpg = await loadLogoPromise('logo.jpg'); if (jpg) { logoDataUrlForPDF = jpg; return jpg; }
             return null;
         }
 
         function setupSplashAndLogos() {
-            const splashImg = document.getElementById('splash-logo-img');
-            const splashFallback = document.getElementById('splash-logo-fallback');
-            const headerImg = document.getElementById('header-logo-img');
-            const headerFallback = document.getElementById('header-logo-fallback');
-
-            headerImg.addEventListener('load', () => {
-                const captured = captureHeaderLogoDataUrl();
-                if (captured) logoDataUrlForPDF = captured;
-            });
-
-            splashImg.onerror = function() {
-                if (!this.dataset.triedJpg) { this.dataset.triedJpg = 'true'; this.src = 'logo.jpg'; }
-                else { this.classList.add('hidden'); splashFallback.classList.remove('hidden'); splashFallback.classList.add('flex'); }
-            };
-
-            headerImg.onerror = function() {
-                if (!this.dataset.triedJpg) { this.dataset.triedJpg = 'true'; this.src = 'logo.jpg'; }
-                else { this.classList.add('hidden'); headerFallback.classList.remove('hidden'); }
-            };
+            const splashImg = document.getElementById('splash-logo-img'), splashFallback = document.getElementById('splash-logo-fallback');
+            const headerImg = document.getElementById('header-logo-img'), headerFallback = document.getElementById('header-logo-fallback');
+            headerImg.addEventListener('load', () => { const c = captureHeaderLogoDataUrl(); if (c) logoDataUrlForPDF = c; });
+            splashImg.onerror = function() { if (!this.dataset.triedJpg) { this.dataset.triedJpg = 'true'; this.src = 'logo.jpg'; } else { this.classList.add('hidden'); splashFallback.classList.remove('hidden'); splashFallback.classList.add('flex'); } };
+            headerImg.onerror = function() { if (!this.dataset.triedJpg) { this.dataset.triedJpg = 'true'; this.src = 'logo.jpg'; } else { this.classList.add('hidden'); headerFallback.classList.remove('hidden'); } };
             resolvePDFLogo();
         }
 
         function hideSplashScreen() {
-            const splash = document.getElementById('splash-screen');
-            const progress = document.getElementById('splash-progress-bar');
-            const statusText = document.getElementById('splash-status-text');
+            const splash = document.getElementById('splash-screen'), progress = document.getElementById('splash-progress-bar'), statusText = document.getElementById('splash-status-text');
             if (!splash || splash.dataset.hidden === 'true') return;
             splash.dataset.hidden = 'true';
             if (progress) progress.style.width = '100%';
             if (statusText) statusText.textContent = 'Tudo pronto!';
-            setTimeout(() => {
-                splash.classList.add('splash-exit');
-                setTimeout(() => { splash.style.display = 'none'; }, 350);
-            }, 180);
+            setTimeout(() => { splash.classList.add('splash-exit'); setTimeout(() => { splash.style.display = 'none'; }, 350); }, 180);
         }
 
         function getDefaultData() {
             const brand1Id = 'brand_' + Date.now();
-            return {
-                storeName: 'Estoque Toninho',
-                countDate: new Date().toISOString().split('T')[0],
-                activeBrandId: brand1Id,
-                brands: [{
-                    id: brand1Id,
-                    name: 'Marca Exemplo',
-                    items: [{ id: 'item_1', name: 'Produto Exemplo 1', code: 'COD-001', brandName: 'Marca Exemplo', sectionQty: 5, stockQty: 12, price: 49.90 }]
-                }]
-            };
+            return { storeName: 'Estoque Toninho', countDate: new Date().toISOString().split('T')[0], activeBrandId: brand1Id, brands: [{ id: brand1Id, name: 'Marca Exemplo', items: [{ id: 'item_1', name: 'Produto Exemplo 1', code: 'COD-001', brandName: 'Marca Exemplo', sectionQty: 5, stockQty: 12, price: 49.90 }] }] };
         }
 
         function updateFirebaseStatus(state) {
             const el = document.getElementById('firebase-status');
             if (!el || el.dataset.uiState === state) return;
             el.dataset.uiState = state;
-            if (state === 'connected') {
-                el.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
-                el.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Salvo na Nuvem';
-            } else if (state === 'saving') {
-                el.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200';
-                el.innerHTML = '<i class="fa-solid fa-rotate fa-spin text-[10px]"></i> Salvando...';
-            } else {
-                el.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
-                el.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Modo Offline';
-            }
+            if (state === 'connected') { el.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200'; el.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Salvo na Nuvem'; }
+            else if (state === 'saving') { el.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200'; el.innerHTML = '<i class="fa-solid fa-rotate fa-spin text-[10px]"></i> Salvando...'; }
+            else { el.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200'; el.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Modo Offline'; }
         }
 
-        function persistLocalCache() {
-            try {
-                localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify({
-                    storeName: appState.storeName,
-                    countDate: appState.countDate,
-                    activeBrandId: appState.activeBrandId,
-                    brands: appState.brands
-                }));
-            } catch (e) {}
-        }
+        function persistLocalCache() { try { localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify({ storeName: appState.storeName, countDate: appState.countDate, activeBrandId: appState.activeBrandId, brands: appState.brands })); } catch (e) {} }
 
         function saveStateToFirebase() {
-            updateFirebaseStatus('saving');
-            updateGlobalFooter();
+            updateFirebaseStatus('saving'); updateGlobalFooter();
             clearTimeout(saveDebounceTimer);
             saveDebounceTimer = setTimeout(() => {
-                persistLocalCache();
-                isLocalWriting = true;
-                const payload = {
-                    storeName: appState.storeName || 'Estoque Toninho',
-                    countDate: appState.countDate || new Date().toISOString().split('T')[0],
-                    brands: appState.brands.map(b => ({
-                        id: b.id,
-                        name: b.name,
-                        items: Array.isArray(b.items) ? b.items.map(item => ({
-                            id: item.id,
-                            name: item.name || '',
-                            code: item.code || '',
-                            brandName: item.brandName || b.name,
-                            sectionQty: Number(item.sectionQty) || 0,
-                            stockQty: Number(item.stockQty) || 0,
-                            price: Number(item.price) || 0
-                        })) : []
-                    }))
-                };
-                set(estoqueRef, payload)
-                    .then(() => { updateFirebaseStatus('connected'); setTimeout(() => { isLocalWriting = false; }, 250); })
-                    .catch((err) => { console.error(err); updateFirebaseStatus('offline'); isLocalWriting = false; });
+                persistLocalCache(); isLocalWriting = true;
+                const payload = { storeName: appState.storeName || 'Estoque Toninho', countDate: appState.countDate || new Date().toISOString().split('T')[0], brands: appState.brands.map(b => ({ id: b.id, name: b.name, items: Array.isArray(b.items) ? b.items.map(item => ({ id: item.id, name: item.name || '', code: item.code || '', brandName: item.brandName || b.name, sectionQty: Number(item.sectionQty) || 0, stockQty: Number(item.stockQty) || 0, price: Number(item.price) || 0 })) : [] })) };
+                set(estoqueRef, payload).then(() => { updateFirebaseStatus('connected'); setTimeout(() => { isLocalWriting = false; }, 250); }).catch(() => { updateFirebaseStatus('offline'); isLocalWriting = false; });
             }, 900);
         }
 
         function initFirebaseListener() {
-            const progress = document.getElementById('splash-progress-bar');
-            if (progress) progress.style.width = '55%';
-
+            const progress = document.getElementById('splash-progress-bar'); if (progress) progress.style.width = '55%';
             const fallbackTimer = setTimeout(() => {
                 if (!isInitialLoadDone) {
                     const cached = localStorage.getItem(LOCAL_BACKUP_KEY);
-                    if (cached) {
-                        const parsed = JSON.parse(cached);
-                        appState.storeName = parsed.storeName || 'Estoque Toninho';
-                        appState.countDate = parsed.countDate || new Date().toISOString().split('T')[0];
-                        appState.brands = normalizeBrandsList(parsed.brands);
-                        appState.activeBrandId = parsed.activeBrandId || (appState.brands[0] ? appState.brands[0].id : null);
-                    } else {
-                        appState = getDefaultData();
-                    }
-                    if (appState.brands.length > 0 && !appState.activeBrandId) appState.activeBrandId = appState.brands[0].id;
-                    syncHeaderInputs();
-                    rebuildProductIndex();
-                    renderAll();
-                    updateFirebaseStatus('offline');
-                    hideSplashScreen();
-                    isInitialLoadDone = true;
+                    if (cached) { const p = JSON.parse(cached); appState.storeName = p.storeName || 'Estoque Toninho'; appState.countDate = p.countDate || new Date().toISOString().split('T')[0]; appState.brands = normalizeBrandsList(p.brands); appState.activeBrandId = p.activeBrandId || (appState.brands[0]?.id || null); }
+                    else appState = getDefaultData();
+                    if (appState.brands.length && !appState.activeBrandId) appState.activeBrandId = appState.brands[0].id;
+                    syncHeaderInputs(); rebuildProductIndex(); renderAll(); updateFirebaseStatus('offline'); hideSplashScreen(); isInitialLoadDone = true;
                 }
             }, 3000);
 
             onValue(estoqueRef, (snapshot) => {
-                clearTimeout(fallbackTimer);
-                const data = snapshot.val();
+                clearTimeout(fallbackTimer); const data = snapshot.val();
                 if (isLocalWriting && isInitialLoadDone) { updateFirebaseStatus('connected'); return; }
                 if (data) {
-                    appState.storeName = data.storeName || 'Estoque Toninho';
-                    appState.countDate = data.countDate || new Date().toISOString().split('T')[0];
-                    appState.brands = normalizeBrandsList(data.brands);
-                    persistLocalCache();
-                    const activeExists = appState.activeBrandId === 'ALL' || appState.brands.some(b => b.id === appState.activeBrandId);
-                    if (!activeExists) appState.activeBrandId = appState.brands.length > 0 ? appState.brands[0].id : null;
-                } else if (!isInitialLoadDone) {
-                    appState = getDefaultData();
-                    saveStateToFirebase();
-                }
-                syncHeaderInputs();
-                rebuildProductIndex();
-                renderAll();
-                updateQuoteTotals();
-                updateFirebaseStatus('connected');
+                    appState.storeName = data.storeName || 'Estoque Toninho'; appState.countDate = data.countDate || new Date().toISOString().split('T')[0]; appState.brands = normalizeBrandsList(data.brands); persistLocalCache();
+                    if (!(appState.activeBrandId === 'ALL' || appState.brands.some(b => b.id === appState.activeBrandId))) appState.activeBrandId = appState.brands[0]?.id || null;
+                } else if (!isInitialLoadDone) { appState = getDefaultData(); saveStateToFirebase(); }
+                syncHeaderInputs(); rebuildProductIndex(); renderAll(); updateQuoteTotals(); updateFirebaseStatus('connected');
                 if (!isInitialLoadDone) { isInitialLoadDone = true; hideSplashScreen(); }
-            }, (error) => {
-                clearTimeout(fallbackTimer);
-                console.error(error);
-                updateFirebaseStatus('offline');
-                if (!isInitialLoadDone) { isInitialLoadDone = true; hideSplashScreen(); }
-            });
+            }, () => { clearTimeout(fallbackTimer); updateFirebaseStatus('offline'); if (!isInitialLoadDone) { isInitialLoadDone = true; hideSplashScreen(); } });
         }
 
         function syncHeaderInputs() {
-            const storeNameInput = document.getElementById('store-name');
-            const countDateInput = document.getElementById('count-date');
-            if (storeNameInput && document.activeElement !== storeNameInput) storeNameInput.value = appState.storeName || 'Estoque Toninho';
-            if (countDateInput && document.activeElement !== countDateInput) countDateInput.value = appState.countDate || new Date().toISOString().split('T')[0];
+            const s = document.getElementById('store-name'), d = document.getElementById('count-date');
+            if (s && document.activeElement !== s) s.value = appState.storeName || 'Estoque Toninho';
+            if (d && document.activeElement !== d) d.value = appState.countDate || new Date().toISOString().split('T')[0];
         }
 
         // IA + FIREBASE REST API
-        function updateAiBadge() {
-            const badge = document.getElementById('ai-mode-badge');
-            const hasKey = Boolean(localStorage.getItem(GEMINI_KEY_STORAGE));
-            if (badge) badge.textContent = hasKey ? 'Gemini AI + Firebase API' : 'IA Local + Firebase API';
+        function updateAiBadge() { const badge = document.getElementById('ai-mode-badge'); if (badge) badge.textContent = localStorage.getItem(GEMINI_KEY_STORAGE) ? 'Gemini AI + Firebase API' : 'IA Local + Firebase API'; }
+        window.toggleAiChat = function() { const p = document.getElementById('ai-chat-panel'); if (!p) return; const o = p.classList.contains('hidden'); p.classList.toggle('hidden', !o); p.classList.toggle('flex', o); if (o) { updateAiBadge(); document.getElementById('ai-chat-input')?.focus(); } };
+        window.toggleAiSettings = function() { const b = document.getElementById('ai-settings-box'); if (!b) return; b.classList.toggle('hidden'); const k = document.getElementById('ai-gemini-key-input'); if (k && !b.classList.contains('hidden')) k.value = localStorage.getItem(GEMINI_KEY_STORAGE) || ''; };
+        window.saveAiApiKey = function() { const k = (document.getElementById('ai-gemini-key-input')?.value || '').trim(); if (k) { localStorage.setItem(GEMINI_KEY_STORAGE, k); showToast('Chave Gemini salva!', 'success'); } else { localStorage.removeItem(GEMINI_KEY_STORAGE); showToast('Chave removida.', 'info'); } updateAiBadge(); document.getElementById('ai-settings-box')?.classList.add('hidden'); };
+        function appendChatMessage(role, html) {
+            const c = document.getElementById('ai-chat-messages'); if (!c) return null;
+            const w = document.createElement('div');
+            w.className = role === 'user' ? 'flex justify-end' : 'flex items-start gap-2';
+            w.innerHTML = role === 'user' ? `<div class="max-w-[85%] bg-blue-600 text-white rounded-2xl rounded-tr-sm px-3 py-2 text-xs sm:text-sm">${escapeHtml(html)}</div>` : `<div class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 text-xs mt-0.5"><i class="fa-solid fa-wand-magic-sparkles"></i></div><div class="max-w-[85%] bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-3 py-2 text-slate-700 text-xs sm:text-sm whitespace-pre-line shadow-sm">${html}</div>`;
+            c.appendChild(w); c.scrollTop = c.scrollHeight; return w;
         }
-
-        window.toggleAiChat = function() {
-            const panel = document.getElementById('ai-chat-panel');
-            if (!panel) return;
-            const opening = panel.classList.contains('hidden');
-            panel.classList.toggle('hidden', !opening);
-            panel.classList.toggle('flex', opening);
-            if (opening) { updateAiBadge(); document.getElementById('ai-chat-input')?.focus(); }
-        };
-
-        window.toggleAiSettings = function() {
-            const box = document.getElementById('ai-settings-box');
-            if (!box) return;
-            box.classList.toggle('hidden');
-            const keyInput = document.getElementById('ai-gemini-key-input');
-            if (keyInput && !box.classList.contains('hidden')) keyInput.value = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
-        };
-
-        window.saveAiApiKey = function() {
-            const key = (document.getElementById('ai-gemini-key-input')?.value || '').trim();
-            if (key) { localStorage.setItem(GEMINI_KEY_STORAGE, key); showToast('Chave Gemini salva com sucesso!', 'success'); }
-            else { localStorage.removeItem(GEMINI_KEY_STORAGE); showToast('Chave removida. Usando modo local.', 'info'); }
-            updateAiBadge();
-            document.getElementById('ai-settings-box')?.classList.add('hidden');
-        };
-
-        function appendChatMessage(role, htmlContent) {
-            const container = document.getElementById('ai-chat-messages');
-            if (!container) return null;
-            const wrapper = document.createElement('div');
-            if (role === 'user') {
-                wrapper.className = 'flex justify-end';
-                wrapper.innerHTML = `<div class="max-w-[85%] bg-blue-600 text-white rounded-2xl rounded-tr-sm px-3 py-2 text-xs sm:text-sm leading-relaxed shadow-sm">${escapeHtml(htmlContent)}</div>`;
-            } else {
-                wrapper.className = 'flex items-start gap-2';
-                wrapper.innerHTML = `<div class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 text-xs mt-0.5"><i class="fa-solid fa-wand-magic-sparkles"></i></div><div class="max-w-[85%] bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-3 py-2 text-slate-700 text-xs sm:text-sm leading-relaxed shadow-sm whitespace-pre-line">${htmlContent}</div>`;
-            }
-            container.appendChild(wrapper);
-            container.scrollTop = container.scrollHeight;
-            return wrapper;
-        }
-
         async function fetchFreshFirebaseSnapshot() {
-            try {
-                const res = await fetch(FIREBASE_REST_ENDPOINT, { cache: 'no-store' });
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                const data = await res.json();
-                if (data && data.brands) return { storeName: data.storeName || appState.storeName, countDate: data.countDate || appState.countDate, brands: normalizeBrandsList(data.brands) };
-            } catch (err) {}
+            try { const r = await fetch(FIREBASE_REST_ENDPOINT, { cache: 'no-store' }); if (r.ok) { const d = await r.json(); if (d?.brands) return { storeName: d.storeName || appState.storeName, countDate: d.countDate || appState.countDate, brands: normalizeBrandsList(d.brands) }; } } catch (_) {}
             return { storeName: appState.storeName, countDate: appState.countDate, brands: appState.brands };
         }
-
         function buildStockSummaryForAI(dbData) {
-            const allItems = [];
-            const brandLines = dbData.brands.map(b => {
-                let sec = 0, stk = 0;
-                b.items.forEach(it => {
-                    const s = Number(it.sectionQty) || 0, e = Number(it.stockQty) || 0;
-                    sec += s; stk += e;
-                    allItems.push({ ...it, brand: b.name, total: s + e });
-                });
-                return `- ${b.name}: ${b.items.length} itens | Seção: ${sec} | Estoque: ${stk} | Total: ${sec + stk}`;
-            });
+            const allItems = [], brandLines = dbData.brands.map(b => { let sec = 0, stk = 0; b.items.forEach(it => { const s = Number(it.sectionQty) || 0, e = Number(it.stockQty) || 0; sec += s; stk += e; allItems.push({ ...it, brand: b.name, total: s + e }); }); return `- ${b.name}: ${b.items.length} itens | Seção: ${sec} | Estoque: ${stk} | Total: ${sec + stk}`; });
             return { allItems, brandLines, zeroed: allItems.filter(i => i.total === 0).slice(0, 20), top: [...allItems].sort((a, b) => b.total - a.total).slice(0, 10) };
         }
-
         function answerLocallyFromFirebase(question, dbData) {
             const q = question.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
             const { allItems, brandLines, zeroed, top } = buildStockSummaryForAI(dbData);
-            if (/resumo|geral|quantos|total|status/.test(q)) {
-                const totalUnits = allItems.reduce((acc, i) => acc + i.total, 0);
-                return `<strong>Resumo do Banco (Firebase):</strong>\n• Loja: ${escapeHtml(dbData.storeName)}\n• Marcas: ${dbData.brands.length}\n• Produtos cadastrados: ${allItems.length}\n• Total de unidades: <strong>${totalUnits}</strong>\n• Produtos zerados: ${allItems.filter(i => i.total === 0).length}\n\n<strong>Por marca:</strong>\n${brandLines.slice(0, 12).map(escapeHtml).join('\n')}`;
-            }
-            if (/zerad|acabou|falta|sem estoque|vazio/.test(q)) {
-                if (zeroed.length === 0) return 'Nenhum produto está zerado no momento!';
-                return `<strong>Produtos zerados (${allItems.filter(i => i.total === 0).length} no total):</strong>\n` + zeroed.map(i => `• ${escapeHtml(i.name || i.code || '(Sem nome)')} <em>(${escapeHtml(i.brand)})</em>`).join('\n');
-            }
-            if (/mais|maior|top|cheio/.test(q)) {
-                return `<strong>Top 10 produtos com mais unidades:</strong>\n` + top.map((i, idx) => `${idx + 1}. ${escapeHtml(i.name || '(Sem nome)')}: <strong>${i.total}</strong> un`).join('\n');
-            }
-            const terms = q.split(/\s+/).filter(w => w.length >= 2 && !['tem', 'qual', 'onde', 'quantos', 'sobre', 'buscar', 'procura', 'produto', 'estoque', 'mostra', 'me', 'os', 'as', 'de', 'da', 'do'].includes(w));
-            if (terms.length > 0) {
-                const found = allItems.filter(i => {
-                    const hay = `${i.name} ${i.code} ${i.brandName} ${i.brand}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-                    return terms.some(t => hay.includes(t));
-                }).slice(0, 10);
-                if (found.length > 0) {
-                    return `Encontrei ${found.length} resultado(s):\n` + found.map(i => `• <strong>${escapeHtml(i.name || '(Sem nome)')}</strong> [${escapeHtml(i.code || '-')}] — Total: <strong>${i.total}</strong>`).join('\n');
-                }
-            }
-            return 'Tente perguntar: "Qual o resumo geral?", "Quais produtos estão zerados?" ou o nome/código de um item.';
+            if (/resumo|geral|quantos|total|status/.test(q)) return `<strong>Resumo:</strong> ${allItems.length} produtos, ${allItems.reduce((a, i) => a + i.total, 0)} unidades.\n${brandLines.slice(0, 10).map(escapeHtml).join('\n')}`;
+            if (/zerad|acabou|falta|sem estoque/.test(q)) return zeroed.length ? `<strong>Zerados:</strong>\n` + zeroed.map(i => `• ${escapeHtml(i.name || i.code)} (${escapeHtml(i.brand)})`).join('\n') : 'Nenhum zerado.';
+            if (/mais|maior|top/.test(q)) return `<strong>Top 10:</strong>\n` + top.map((i, idx) => `${idx + 1}. ${escapeHtml(i.name)}: <strong>${i.total}</strong>`).join('\n');
+            return 'Pergunte sobre resumo, zerados ou itens com mais unidades.';
         }
-
         async function askGeminiWithFirebaseContext(question, dbData, apiKey) {
             const { allItems, brandLines } = buildStockSummaryForAI(dbData);
-            const compactItems = allItems.slice(0, 120).map(i => `${i.name} | Cód:${i.code || '-'} | Marca:${i.brand} | Sec:${i.sectionQty} | Est:${i.stockQty} | Tot:${i.total}`).join('\n');
             const model = (localStorage.getItem('estoque_toninho_gemini_model') || 'gemini-2.5-flash').trim();
-            const systemPrompt = `Você é o assistente de IA integrado ao sistema de contagem de estoque "${dbData.storeName}" (data: ${dbData.countDate}).\nResumo por marca:\n${brandLines.join('\n')}\nProdutos:\n${compactItems}`;
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-                body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: `${systemPrompt}\n\nPergunta: ${question}` }] }] })
-            });
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: `Estoque ${dbData.storeName}:\n${brandLines.join('\n')}\n${allItems.slice(0, 100).map(i => `${i.name} (${i.code}) Tot:${i.total}`).join('\n')}\n\nPergunta: ${question}` }] }] }) });
             const json = await res.json().catch(() => ({}));
             if (!res.ok) throw new Error(json?.error?.message || res.statusText);
             return escapeHtml(json?.candidates?.[0]?.content?.parts?.[0]?.text || 'Sem resposta.').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
         }
-
         async function processAiQuestion(question) {
-            const trimmed = String(question || '').trim();
-            if (!trimmed) return;
-            appendChatMessage('user', trimmed);
-            const loadingMsg = appendChatMessage('ai', '<i class="fa-solid fa-spinner fa-spin mr-1.5 text-blue-600"></i>Consultando Firebase...');
-            try {
-                const dbData = await fetchFreshFirebaseSnapshot();
-                const apiKey = localStorage.getItem(GEMINI_KEY_STORAGE);
-                let replyHtml = apiKey ? await askGeminiWithFirebaseContext(trimmed, dbData, apiKey).catch(() => answerLocallyFromFirebase(trimmed, dbData)) : answerLocallyFromFirebase(trimmed, dbData);
-                loadingMsg?.remove();
-                appendChatMessage('ai', replyHtml);
-            } catch (e) {
-                loadingMsg?.remove();
-                appendChatMessage('ai', 'Erro ao consultar o banco de dados.');
-            }
+            const t = String(question || '').trim(); if (!t) return;
+            appendChatMessage('user', t);
+            const loading = appendChatMessage('ai', '<i class="fa-solid fa-spinner fa-spin mr-1.5 text-blue-600"></i>Consultando Firebase...');
+            try { const dbData = await fetchFreshFirebaseSnapshot(), k = localStorage.getItem(GEMINI_KEY_STORAGE); const reply = k ? await askGeminiWithFirebaseContext(t, dbData, k).catch(() => answerLocallyFromFirebase(t, dbData)) : answerLocallyFromFirebase(t, dbData); loading?.remove(); appendChatMessage('ai', reply); }
+            catch (_) { loading?.remove(); appendChatMessage('ai', 'Erro ao consultar o banco.'); }
         }
-
-        window.handleAiChatSubmit = function(event) { event.preventDefault(); const inp = document.getElementById('ai-chat-input'); if (!inp) return; const t = inp.value; inp.value = ''; processAiQuestion(t); };
-        window.sendQuickAiPrompt = function(text) { processAiQuestion(text); };
+        window.handleAiChatSubmit = function(e) { e.preventDefault(); const i = document.getElementById('ai-chat-input'); if (!i) return; const v = i.value; i.value = ''; processAiQuestion(v); };
+        window.sendQuickAiPrompt = function(t) { processAiQuestion(t); };
 
         // TÉRMICA 44 COLUNAS
         const THERMAL_44_COLS = 44;
@@ -1748,7 +1559,7 @@
             const items = Array.isArray(itemsOverride) ? itemsOverride : brand.items;
             const lines = [lineSep44('='), center44((appState.storeName || 'ESTOQUE').toUpperCase()), center44(`DATA: ${formatDateBR(appState.countDate)}${subtitleLabel ? ' - ' + subtitleLabel.toUpperCase() : ''}`), lineSep44('-'), padRight44(`MARCA: ${String(brand.name || '').toUpperCase()}`), padRight44('PRODUTO                  SEC  EST  TOT'), lineSep44('-')];
             let secTotal = 0, estTotal = 0;
-            if (!items || items.length === 0) lines.push(center44('NENHUM PRODUTO'));
+            if (!items?.length) lines.push(center44('NENHUM PRODUTO'));
             else items.forEach((item, idx) => {
                 const sec = Number(item.sectionQty) || 0, est = Number(item.stockQty) || 0, tot = sec + est;
                 secTotal += sec; estTotal += est;
@@ -1772,8 +1583,8 @@
         window.closeThermal44ColModal = function() { const m = document.getElementById('thermal-44col-modal'); m.classList.add('hidden'); m.classList.remove('flex'); };
         window.printThermal44ColNow = function() { document.body.classList.add('printing-thermal-44col'); window.print(); setTimeout(() => document.body.classList.remove('printing-thermal-44col'), 300); };
         window.copyThermal44ColText = function() { const t = document.getElementById('thermal-44col-preview')?.textContent || ''; if (t) navigator.clipboard?.writeText(t).then(() => showToast('Texto de 44 colunas copiado!', 'success')); };
-        window.openThermal44ColBrand = function(brandId) { closeAllPrintMenus(); const b = appState.brands.find(x => x.id === brandId); if (b) openThermal44ModalWithText(formatBrandThermal44Col(b), `Marca: ${b.name} • 44 colunas`); };
-        window.openThermal44ColSelected = function(brandId) { closeAllPrintMenus(); const b = appState.brands.find(x => x.id === brandId); if (!b) return; const s = getSelectedSet(brandId); if (!s.size) { showToast('Selecione ao menos um produto.', 'error'); return; } openThermal44ModalWithText(formatBrandThermal44Col(b, b.items.filter(i => s.has(i.id)), 'Selecionados'), `${s.size} selecionado(s) • 44 colunas`); };
+        window.openThermal44ColBrand = function(id) { closeAllPrintMenus(); const b = appState.brands.find(x => x.id === id); if (b) openThermal44ModalWithText(formatBrandThermal44Col(b), `Marca: ${b.name} • 44 colunas`); };
+        window.openThermal44ColSelected = function(id) { closeAllPrintMenus(); const b = appState.brands.find(x => x.id === id); if (!b) return; const s = getSelectedSet(id); if (!s.size) { showToast('Selecione ao menos um produto.', 'error'); return; } openThermal44ModalWithText(formatBrandThermal44Col(b, b.items.filter(i => s.has(i.id)), 'Selecionados'), `${s.size} selecionado(s) • 44 colunas`); };
         window.openThermal44ColAllBrands = function() { if (!appState.brands.length) { showToast('Adicione pelo menos uma marca.', 'error'); return; } openThermal44ModalWithText(appState.brands.map(b => formatBrandThermal44Col(b)).join('\n'), `Todas as marcas (${appState.brands.length}) • 44 colunas`); };
 
         // CSV IMPORT
@@ -1782,20 +1593,13 @@
         const detectCsvDelimiter = t => ((t.split(/\r?\n/).filter(l => l.trim()).slice(0, 5).join('\n').match(/;/g) || []).length >= (t.split(/\r?\n/).filter(l => l.trim()).slice(0, 5).join('\n').match(/,/g) || []).length) ? ';' : ',';
         function parseCsvLine(line, delimiter) {
             const res = []; let cur = '', q = false;
-            for (let i = 0; i < line.length; i++) {
-                const ch = line[i];
-                if (ch === '"') { if (q && line[i + 1] === '"') { cur += '"'; i++; } else q = !q; }
-                else if (ch === delimiter && !q) { res.push(cur.trim()); cur = ''; }
-                else cur += ch;
-            }
+            for (let i = 0; i < line.length; i++) { const ch = line[i]; if (ch === '"') { if (q && line[i + 1] === '"') { cur += '"'; i++; } else q = !q; } else if (ch === delimiter && !q) { res.push(cur.trim()); cur = ''; } else cur += ch; }
             res.push(cur.trim()); return res;
         }
         function parseCsvText(text) {
-            const clean = text.replace(/^\uFEFF/, '');
-            const lines = clean.split(/\r?\n/).filter(l => l.trim());
+            const clean = text.replace(/^\uFEFF/, ''), lines = clean.split(/\r?\n/).filter(l => l.trim());
             if (!lines.length) return { headers: [], rows: [] };
-            const delim = detectCsvDelimiter(clean);
-            const first = parseCsvLine(lines[0], delim);
+            const delim = detectCsvDelimiter(clean), first = parseCsvLine(lines[0], delim);
             const hasHeader = first.some(c => /nome|descr|prod|cod|ref|marca|fabr|estoq|saldo|qtd|quant|preco|preço|valor/i.test(c));
             const headers = hasHeader ? first.map((h, i) => h || `Coluna ${i + 1}`) : first.map((_, i) => `Coluna ${i + 1}`);
             const rows = (hasHeader ? lines.slice(1) : lines).map(l => { const cells = parseCsvLine(l, delim); const o = {}; headers.forEach((h, i) => o[h] = cells[i] ?? ''); return o; }).filter(r => Object.values(r).some(v => String(v).trim()));
@@ -1803,13 +1607,11 @@
         }
         const findMatchingHeaderIndex = (h, pats) => { for (const p of pats) { const i = h.findIndex(x => p.test(x.toLowerCase())); if (i !== -1) return i; } return -1; };
         window.handleCsvFileSelected = function(event) {
-            const file = event.target.files[0];
-            const summary = document.getElementById('csv-file-summary'), mapSec = document.getElementById('csv-mapping-section'), btn = document.getElementById('csv-confirm-import-btn');
+            const file = event.target.files[0], summary = document.getElementById('csv-file-summary'), mapSec = document.getElementById('csv-mapping-section'), btn = document.getElementById('csv-confirm-import-btn');
             if (!file) { summary.textContent = 'Nenhum arquivo carregado ainda.'; mapSec.classList.add('hidden'); btn.disabled = true; return; }
             const reader = new FileReader();
-            reader.onload = function(e) {
-                let text = '';
-                try { text = new TextDecoder('utf-8', { fatal: true }).decode(e.target.result); } catch (_) { text = new TextDecoder('windows-1252').decode(e.target.result); }
+            reader.onload = e => {
+                let text = ''; try { text = new TextDecoder('utf-8', { fatal: true }).decode(e.target.result); } catch (_) { text = new TextDecoder('windows-1252').decode(e.target.result); }
                 parsedCsvData = parseCsvText(text);
                 if (!parsedCsvData.rows.length) { summary.textContent = 'Arquivo vazio.'; mapSec.classList.add('hidden'); btn.disabled = true; return; }
                 summary.textContent = `Arquivo "${file.name}" • ${parsedCsvData.rows.length} linha(s).`;
@@ -1830,12 +1632,8 @@
             p.value = String(findMatchingHeaderIndex(headers, [/preç/, /prec/, /valor/, /venda/, /vlr/]));
         }
         function parseBrazilianNumber(raw) {
-            if (raw === undefined || raw === null) return 0;
-            let s = String(raw).trim().replace(/[R$\s]/g, '');
-            if (!s) return 0;
-            if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
-            const n = parseFloat(s);
-            return isNaN(n) ? 0 : n;
+            if (!raw) return 0; let s = String(raw).trim().replace(/[R$\s]/g, ''); if (!s) return 0;
+            if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); const n = parseFloat(s); return isNaN(n) ? 0 : n;
         }
         window.executeCsvImport = function() {
             if (!parsedCsvData.rows.length) return;
@@ -1855,7 +1653,7 @@
                 if (ex) { if (name) ex.name = name; ex.brandName = brandName; ex.stockQty = stock; if (price !== null && price > 0) ex.price = price; upd++; }
                 else { const ni = { id: 'item_' + Date.now() + '_' + Math.floor(Math.random() * 100000), name: name || code, code, brandName, sectionQty: 0, stockQty: stock, price: price ?? 0 }; brand.items.push(ni); if (code) codeMap.set(code.toLowerCase(), ni); imp++; }
             });
-            if (appState.brands.length > 0 && !appState.activeBrandId) appState.activeBrandId = appState.brands[0].id;
+            if (appState.brands.length && !appState.activeBrandId) appState.activeBrandId = appState.brands[0].id;
             saveStateToFirebase(); rebuildProductIndex(); renderAll(); closeCsvImportModal();
             document.getElementById('csv-file-input').value = ''; document.getElementById('csv-mapping-section').classList.add('hidden'); document.getElementById('csv-confirm-import-btn').disabled = true;
             showToast(`CSV importado: ${imp} novo(s), ${upd} atualizado(s)!`, 'success');
@@ -1885,7 +1683,7 @@
         window.selectBrand = function(id) { appState.activeBrandId = id; renderAll(); };
         window.promptRenameBrand = function(id) {
             const b = appState.brands.find(x => x.id === id); if (!b) return; const old = b.name;
-            openModal({ title: 'Renomear Marca', message: `Novo nome para "${b.name}":`, icon: 'fa-pen', iconBg: 'bg-blue-100 text-blue-600', confirmText: 'Salvar Nome', confirmColor: 'bg-blue-600 hover:bg-blue-700', showInput: true, inputValue: b.name, onConfirm: nn => { if (nn && nn.trim()) { const t = nn.trim(); b.name = t; b.items.forEach(i => { if (!i.brandName || i.brandName === old) i.brandName = t; }); saveStateToFirebase(); rebuildProductIndex(); renderAll(); showToast('Nome atualizado!', 'success'); } } });
+            openModal({ title: 'Renomear Marca', message: `Novo nome para "${b.name}":`, icon: 'fa-pen', iconBg: 'bg-blue-100 text-blue-600', confirmText: 'Salvar Nome', confirmColor: 'bg-blue-600 hover:bg-blue-700', showInput: true, inputValue: b.name, onConfirm: nn => { if (nn?.trim()) { const t = nn.trim(); b.name = t; b.items.forEach(i => { if (!i.brandName || i.brandName === old) i.brandName = t; }); saveStateToFirebase(); rebuildProductIndex(); renderAll(); showToast('Nome atualizado!', 'success'); } } });
         };
         window.promptDeleteBrand = function(id) {
             const b = appState.brands.find(x => x.id === id); if (!b) return;
